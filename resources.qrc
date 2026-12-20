@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/icons">
+    <file alias="zapret2-manager.svg">icons/zapret2-manager.svg</file>
+  </qresource>
+</RCC>
