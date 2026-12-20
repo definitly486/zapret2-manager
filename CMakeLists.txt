@@ -13,6 +13,14 @@ add_executable(zapret2-manager
     src/main.cpp
     src/mainwindow.cpp
     src/mainwindow.h
+    resources.qrc
 )
 
 target_link_libraries(zapret2-manager PRIVATE Qt6::Widgets)
+
+include(GNUInstallDirs)
+install(TARGETS zapret2-manager RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES zapret2-manager.desktop
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
+install(FILES icons/zapret2-manager.svg
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps)
