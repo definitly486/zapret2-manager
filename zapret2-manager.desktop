@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Zapret2 Manager
+Comment=Управление zapret2 и мониторинг dvtws2
+Exec=/usr/local/bin/zapret2-manager
+Icon=zapret2-manager
+Terminal=false
+Categories=Network;Utility;
+StartupNotify=true
