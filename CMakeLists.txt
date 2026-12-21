@@ -19,7 +19,20 @@ add_executable(zapret2-manager
 target_link_libraries(zapret2-manager PRIVATE Qt6::Widgets)
 
 include(GNUInstallDirs)
+
+set(ZAPRET2_MANAGER_LUA_DIR
+    "${CMAKE_INSTALL_FULL_DATADIR}/zapret2-manager/lua"
+)
+
+target_compile_definitions(zapret2-manager PRIVATE
+    ZAPRET2_MANAGER_LUA_DIR="${ZAPRET2_MANAGER_LUA_DIR}"
+)
+
 install(TARGETS zapret2-manager RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY lua/
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/zapret2-manager/lua
+    FILES_MATCHING PATTERN "*.lua"
+)
 install(FILES zapret2-manager.desktop
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 install(FILES icons/zapret2-manager.svg

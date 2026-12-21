@@ -65,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     inRuleEdit = new QLineEdit("19001");
     zapretDirEdit = new QLineEdit("/usr/local/etc/zapret2");
     dvtwsEdit = new QLineEdit("/usr/local/bin/dvtws2");
-    luaDirEdit = new QLineEdit("/usr/local/etc/zapret2");
+    luaDirEdit = new QLineEdit(QStringLiteral(ZAPRET2_MANAGER_LUA_DIR));
     settingsForm->addRow("Сетевой интерфейс:", interfaceEdit);
     settingsForm->addRow("Divert port:", portEdit);
     settingsForm->addRow("Номер исходящего правила:", outRuleEdit);
@@ -343,16 +343,23 @@ bool MainWindow::validateSettings()
     const QString dvtwsPath = QDir::cleanPath(dvtwsEdit->text().trimmed());
     const QString luaDir = QDir::cleanPath(luaDirEdit->text().trimmed());
     const QFileInfo dvtwsInfo(dvtwsPath);
-    const QString luaLibPath = luaDir + "/zapret-lib.lua";
-    const QString luaAntidpiPath = luaDir + "/zapret-antidpi.lua";
+    const QStringList requiredLuaFiles = {
+        "zapret-lib.lua",
+        "zapret-auto.lua",
+        "zapret-antidpi.lua",
+        "zapret-obfs.lua",
+        "zapret-pcap.lua"
+    };
 
     QStringList missingPaths;
     if (!dvtwsInfo.isFile() || !dvtwsInfo.isExecutable())
         missingPaths << dvtwsPath + " (нет файла или права на выполнение)";
-    if (!QFileInfo(luaLibPath).isFile())
-        missingPaths << luaLibPath;
-    if (!QFileInfo(luaAntidpiPath).isFile())
-        missingPaths << luaAntidpiPath;
+
+    for (const QString &file : requiredLuaFiles) {
+        const QString path = luaDir + "/" + file;
+        if (!QFileInfo(path).isFile())
+            missingPaths << path;
+    }
 
     if (!missingPaths.isEmpty()) {
         QMessageBox::warning(this, "Проверка путей",
@@ -446,7 +453,7 @@ void MainWindow::loadSettings()
     inRuleEdit->setText(settings.value("inRule", "19001").toString());
     const QString defaultZapretDir = "/usr/local/etc/zapret2";
     const QString defaultDvtws = "/usr/local/bin/dvtws2";
-    const QString defaultLuaDir = "/usr/local/etc/zapret2";
+    const QString defaultLuaDir = QStringLiteral(ZAPRET2_MANAGER_LUA_DIR);
 
     QString savedZapretDir = settings.value("zapretDir", defaultZapretDir).toString();
     // Correct the old erroneous default (/usr/local/etc/zapret2/zapret2).
@@ -457,16 +464,14 @@ void MainWindow::loadSettings()
     dvtwsEdit->setText(settings.value("dvtws", defaultDvtws).toString());
 
     QString savedLuaDir = settings.value("luaDir", defaultLuaDir).toString();
-    // Older builds used a non-existent /lua subdirectory. Migrate to the
-    // actual directory when the Lua files are present there.
-    const bool savedLuaFilesExist =
-        QFileInfo(savedLuaDir + "/zapret-lib.lua").isFile() &&
-        QFileInfo(savedLuaDir + "/zapret-antidpi.lua").isFile();
-    const bool defaultLuaFilesExist =
-        QFileInfo(defaultLuaDir + "/zapret-lib.lua").isFile() &&
-        QFileInfo(defaultLuaDir + "/zapret-antidpi.lua").isFile();
-    if (!savedLuaFilesExist && defaultLuaFilesExist)
+
+    // Migrate the old system-wide Lua directory to the bundled modules.
+    // A custom directory selected by the user is preserved.
+    if (savedLuaDir.isEmpty() ||
+        QDir::cleanPath(savedLuaDir) == "/usr/local/etc/zapret2") {
         savedLuaDir = defaultLuaDir;
+    }
+
     luaDirEdit->setText(savedLuaDir);
     payloadEdit->setText(settings.value("payload", "tls_client_hello").toString());
     desync1Edit->setText(settings.value("desync1", "wssize:wsize=1:scale=6").toString());
@@ -568,7 +573,10 @@ void MainWindow::startZapret()
         "--port=" + port,
         "--pidfile=" + pidFile(),
         "--lua-init=@" + luaDirEdit->text().trimmed() + "/zapret-lib.lua",
+        "--lua-init=@" + luaDirEdit->text().trimmed() + "/zapret-auto.lua",
         "--lua-init=@" + luaDirEdit->text().trimmed() + "/zapret-antidpi.lua",
+        "--lua-init=@" + luaDirEdit->text().trimmed() + "/zapret-obfs.lua",
+        "--lua-init=@" + luaDirEdit->text().trimmed() + "/zapret-pcap.lua",
         "--hostlist=" + hostlistFile(),
         "--payload=" + payloadEdit->text().trimmed(),
         "--lua-desync=" + desync1Edit->text().trimmed(),
