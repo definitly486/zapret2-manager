@@ -277,6 +277,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     logTimer->start();
 
     loadSettings();
+    if (!QDir(zapretDirEdit->text().trimmed()).exists()) {
+        QMessageBox::warning(this, "Каталог zapret2 не найден",
+            "Каталог " + zapretDirEdit->text().trimmed() + " не существует.\\n\\n"
+            "Проверьте, установлен ли zapret2, и укажите правильный каталог "
+            "в настройках приложения.");
+    }
     refreshStatus();
     appendLog("Zapret2 Manager запущен. Для управления нужны права root.");
     collectDebugInfo();
@@ -340,6 +346,14 @@ bool MainWindow::validateSettings()
                              "Номера ipfw должны быть разными числами от 1 до 65534.");
         return false;
     }
+    const QString zapretDir = QDir::cleanPath(zapretDirEdit->text().trimmed());
+    if (!QDir(zapretDir).exists()) {
+        QMessageBox::warning(this, "Каталог zapret2 не найден",
+            "Каталог " + zapretDir + " не существует.\\n\\n"
+            "Установите zapret2 или укажите правильный каталог в настройках.");
+        return false;
+    }
+
     const QString dvtwsPath = QDir::cleanPath(dvtwsEdit->text().trimmed());
     const QString luaDir = QDir::cleanPath(luaDirEdit->text().trimmed());
     const QFileInfo dvtwsInfo(dvtwsPath);
