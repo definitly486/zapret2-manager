@@ -92,7 +92,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     auto *hostBox = new QGroupBox("Hostlist — стратегия применяется только к этим доменам");
     auto *hostLayout = new QVBoxLayout(hostBox);
     hostlistEdit = new QPlainTextEdit;
-    hostlistEdit->setPlaceholderText("youtube.com\\ngooglevideo.com\\nytimg.com");
+    hostlistEdit->setPlaceholderText("youtube.com\ngooglevideo.com\nytimg.com");
     hostlistEdit->setPlainText(
         "youtube.com\n"
         "googlevideo.com\n"
@@ -279,7 +279,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     loadSettings();
     if (!QDir(zapretDirEdit->text().trimmed()).exists()) {
         QMessageBox::warning(this, "Каталог zapret2 не найден",
-            "Каталог " + zapretDirEdit->text().trimmed() + " не существует.\\n\\n"
+            "Каталог " + zapretDirEdit->text().trimmed() + " не существует.\n\n"
             "Проверьте, установлен ли zapret2, и укажите правильный каталог "
             "в настройках приложения.");
     }
@@ -349,7 +349,7 @@ bool MainWindow::validateSettings()
     const QString zapretDir = QDir::cleanPath(zapretDirEdit->text().trimmed());
     if (!QDir(zapretDir).exists()) {
         QMessageBox::warning(this, "Каталог zapret2 не найден",
-            "Каталог " + zapretDir + " не существует.\\n\\n"
+            "Каталог " + zapretDir + " не существует.\n\n"
             "Установите zapret2 или укажите правильный каталог в настройках.");
         return false;
     }
